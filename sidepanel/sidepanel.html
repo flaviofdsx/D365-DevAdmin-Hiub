@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D365 DevAdmin Hub</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="hub-header">
+    <div class="hub-brand">
+      <img src="../icons/icon32.png" alt="Logo" class="hub-logo" />
+      <div>
+        <h1 class="hub-title">D365 DevAdmin Hub</h1>
+        <div id="contextBadge" class="context-badge">Detectando contexto...</div>
+      </div>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Alternar Modo">
+      <button id="btnModeDev" class="mode-btn active" data-mode="developer">Dev</button>
+      <button id="btnModeAdmin" class="mode-btn" data-mode="admin">Admin</button>
+    </div>
+  </header>
+
+  <!-- Universal Quick Bar (Available in Both Modes) -->
+  <section class="universal-bar">
+    <button id="btnUniLogical" class="uni-btn" title="Exibir Nomes Lógicos (Alt+Shift+L)">🏷️ Lógicos</button>
+    <button id="btnUniUnlock" class="uni-btn" title="Desbloquear Campos Ocultos">👁️ Ocultos</button>
+    <button id="btnUniGod" class="uni-btn uni-warn" title="God Mode: Desbloquear tudo">⚡ God Mode</button>
+    <button id="btnUniCopyId" class="uni-btn" title="Copiar Record ID (Alt+Shift+C)">📋 Copiar ID</button>
+    <button id="btnRefreshCtx" class="uni-btn" title="Atualizar contexto do formulário">🔄</button>
+  </section>
+
+  <!-- Impersonation & Demo Bar -->
+  <section class="sub-bar">
+    <div class="sub-bar-item">
+      <label for="selImpersonate">👤 Ver como:</label>
+      <select id="selImpersonate">
+        <option value="">Usuário Atual (Sessão)</option>
+      </select>
+    </div>
+    <label class="demo-toggle" title="Usar dados simulados quando fora de um Model-Driven App">
+      <input type="checkbox" id="chkDemoMode" />
+      <span>Demo</span>
+    </label>
+  </section>
+
+  <!-- Navigation Tabs (Dynamic per Mode) -->
+  <nav id="moduleNav" class="module-nav"></nav>
+
+  <!-- Main Workspace -->
+  <main id="moduleContent" class="module-content"></main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Confirmation Modal for Destructive Actions (A3, A5) -->
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modalTitle">Confirmar Ação</h3>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="btnModalCancel" class="btn btn-secondary">Cancelar</button>
+        <button id="btnModalConfirm" class="btn btn-danger">Confirmar Execução</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
