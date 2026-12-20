@@ -118,7 +118,8 @@ async function refreshContext() {
     if (settings.nativeOrgUrl) document.getElementById('natOrgUrl').value = settings.nativeOrgUrl;
     if (settings.nativeAccessToken) document.getElementById('natToken').value = settings.nativeAccessToken;
 
-    if (!state.demoMode && settings.nativeOrgUrl && settings.nativeAccessToken) {
+    const hasCookies = await window.chrome.webview.hostObjects.nativeHost.HasSessionCookies();
+    if (!state.demoMode && settings.nativeOrgUrl && (settings.nativeAccessToken || hasCookies)) {
       try {
         const who = await dataverseFetch('WhoAmI');
         state.formContext = {
@@ -128,7 +129,7 @@ async function refreshContext() {
           orgUrl: settings.nativeOrgUrl,
           origin: settings.nativeOrgUrl,
           userId: who.UserId,
-          userName: 'Conectado via Token (Windows Native)'
+          userName: 'Conectado (Windows Native)'
         };
         els.contextBadge.textContent = `Native Live: ${settings.nativeOrgUrl.replace(/^https?:\/\//, '')}`;
         await loadUsers();
@@ -136,7 +137,13 @@ async function refreshContext() {
         return;
       } catch (err) {
         showToast(`Conexão Native falhou: ${err.message}`);
+        els.contextBadge.textContent = `Falha Native: ${err.message}`;
+        renderModule();
+        return;
       }
+    }
+    if (!state.demoMode) {
+      els.contextBadge.textContent = 'Informe a URL do D365 acima e clique em "Entrar no D365"';
     }
   }
 
@@ -145,17 +152,32 @@ async function refreshContext() {
     if (ctx && ctx.connected) {
       state.formContext = ctx;
       els.contextBadge.textContent = ctx.hasForm
-        ? `${ctx.entityName} | ${ctx.entityId ? ctx.entityId.slice(0, 8) + '...' : 'Novo'}`
-        : `Conectado (${ctx.orgUrl})`;
+        ? `Live: ${ctx.entityName} | ${ctx.entityId ? ctx.entityId.slice(0, 8) + '...' : 'Novo'}`
+        : `Live: ${ctx.orgUrl || ctx.origin} (abra um registro)`;
       await loadUsers();
       renderModule();
       return;
     }
-  } catch {
-    // Not on a live D365 form tab
+    const tab = await getActiveTab();
+    if (tab && /^https:\/\/[^/]+\.(dynamics\.com|powerapps\.com|apps\.powerplatform\.com)/i.test(tab.url || '')) {
+      els.contextBadge.textContent = 'Aguardando Xrm na aba D365... (clique 🔄)';
+      showToast('Página D365 detectada, mas Xrm ainda não carregou. Tente clicar em 🔄.');
+      state.formContext = { ...structuredClone(DEMO_FORM_CONTEXT), isDemo: false, orgUrl: new URL(tab.url).origin };
+      renderModule();
+      return;
+    }
+  } catch (err) {
+    const tab = await getActiveTab();
+    if (tab && /^https:\/\/[^/]+\.(dynamics\.com|powerapps\.com|apps\.powerplatform\.com)/i.test(tab.url || '')) {
+      els.contextBadge.textContent = `Erro D365: ${err.message}`;
+      showToast(`Erro ao conectar na aba D365: ${err.message}`);
+      state.formContext = { ...structuredClone(DEMO_FORM_CONTEXT), isDemo: false, orgUrl: new URL(tab.url).origin };
+      renderModule();
+      return;
+    }
   }
 
-  // Fallback gracefully to Demo context if no live D365 form detected
+  // Fallback gracefully to Demo context only when NOT on a D365 tab
   state.formContext = structuredClone(DEMO_FORM_CONTEXT);
   state.demoMode = true;
   els.chkDemoMode.checked = true;
@@ -1034,6 +1056,23 @@ async function init() {
   });
 
   if (isNativeDesktop()) {
+    document.getElementById('btnNatSignIn')?.addEventListener('click', async () => {
+      const rawUrl = document.getElementById('natOrgUrl').value.trim().replace(/\/+$/, '');
+      if (!rawUrl) return showToast('Informe a URL do seu ambiente (ex: https://org.crm2.dynamics.com).');
+      const orgUrl = rawUrl.startsWith('https://') ? rawUrl : `https://${rawUrl}`;
+      document.getElementById('natOrgUrl').value = orgUrl;
+      showToast('Abrindo janela de login Microsoft...');
+      const resJson = await window.chrome.webview.hostObjects.nativeHost.SignInInteractive(orgUrl);
+      const res = JSON.parse(resJson);
+      if (res.ok) {
+        await updateSettings({ nativeOrgUrl: res.orgUrl, demoMode: false });
+        showToast('Autenticado no Dynamics 365!');
+        await refreshContext();
+      } else {
+        showToast(res.error || 'Login não concluído.');
+      }
+    });
+
     document.getElementById('btnNatAzCli')?.addEventListener('click', async () => {
       const orgUrl = document.getElementById('natOrgUrl').value.trim().replace(/\/+$/, '');
       if (!orgUrl) return showToast('Informe a URL do ambiente primeiro.');

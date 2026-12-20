@@ -20,6 +20,7 @@
   "host_permissions": [
     "https://*.dynamics.com/*",
     "https://*.powerapps.com/*",
+    "https://*.apps.powerplatform.com/*",
     "https://*.crm.dynamics.com/*",
     "https://*.crm2.dynamics.com/*",
     "https://*.crm3.dynamics.com/*",
@@ -51,7 +52,8 @@
     {
       "matches": [
         "https://*.dynamics.com/*",
-        "https://*.powerapps.com/*"
+        "https://*.powerapps.com/*",
+        "https://*.apps.powerplatform.com/*"
       ],
       "js": ["content/content-script.js"],
       "run_at": "document_idle"
@@ -59,7 +61,8 @@
     {
       "matches": [
         "https://*.dynamics.com/*",
-        "https://*.powerapps.com/*"
+        "https://*.powerapps.com/*",
+        "https://*.apps.powerplatform.com/*"
       ],
       "js": ["content/page-bridge.js"],
       "world": "MAIN",

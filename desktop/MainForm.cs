@@ -41,6 +41,7 @@ public sealed class MainForm : Form
 
         var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
         await _webView.EnsureCoreWebView2Async(env);
+        _nativeHost.AttachUiContext(this, env);
 
         var wwwPath = Path.Combine(AppContext.BaseDirectory, "www");
         _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(

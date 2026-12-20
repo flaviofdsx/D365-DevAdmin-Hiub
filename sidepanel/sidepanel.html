@@ -46,10 +46,11 @@
 
   <!-- Native Desktop Connection Bar (shown only in Windows Native app) -->
   <section id="nativeConnBar" class="sub-bar hidden" style="gap:6px; flex-wrap:wrap; background:#0b1324;">
-    <input id="natOrgUrl" placeholder="https://org.crm.dynamics.com" style="flex:1; min-width:170px;" />
-    <input id="natToken" type="password" placeholder="Bearer Token (ou use Azure CLI)" style="flex:1; min-width:160px;" />
+    <input id="natOrgUrl" placeholder="https://sua-org.crm.dynamics.com" style="flex:1; min-width:170px;" />
+    <button id="btnNatSignIn" class="btn btn-primary btn-sm" title="Abrir janela isolada de login Microsoft (SSO/MFA)">🔐 Entrar no D365</button>
+    <input id="natToken" type="password" placeholder="ou Bearer Token" style="flex:1; min-width:120px;" />
     <button id="btnNatAzCli" class="btn btn-secondary btn-sm" title="Obter token usando Azure CLI (az account get-access-token)">🔑 Az CLI</button>
-    <button id="btnNatConnect" class="btn btn-primary btn-sm">Conectar</button>
+    <button id="btnNatConnect" class="btn btn-secondary btn-sm">Conectar</button>
   </section>
 
   <!-- Navigation Tabs (Dynamic per Mode) -->
