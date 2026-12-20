@@ -44,6 +44,14 @@
     </label>
   </section>
 
+  <!-- Native Desktop Connection Bar (shown only in Windows Native app) -->
+  <section id="nativeConnBar" class="sub-bar hidden" style="gap:6px; flex-wrap:wrap; background:#0b1324;">
+    <input id="natOrgUrl" placeholder="https://org.crm.dynamics.com" style="flex:1; min-width:170px;" />
+    <input id="natToken" type="password" placeholder="Bearer Token (ou use Azure CLI)" style="flex:1; min-width:160px;" />
+    <button id="btnNatAzCli" class="btn btn-secondary btn-sm" title="Obter token usando Azure CLI (az account get-access-token)">🔑 Az CLI</button>
+    <button id="btnNatConnect" class="btn btn-primary btn-sm">Conectar</button>
+  </section>
+
   <!-- Navigation Tabs (Dynamic per Mode) -->
   <nav id="moduleNav" class="module-nav"></nav>
 

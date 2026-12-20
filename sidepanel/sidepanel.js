@@ -3,7 +3,7 @@ import {
   getScenarioRecipes, saveScenarioRecipe, deleteScenarioRecipe,
   getEnvironmentProfiles, saveEnvironmentProfile
 } from '../lib/storage.js';
-import { callPageBridge, dataverseFetch, getActiveTab } from '../lib/dataverse-client.js';
+import { callPageBridge, dataverseFetch, getActiveTab, isNativeDesktop } from '../lib/dataverse-client.js';
 import {
   DEMO_FORM_CONTEXT, DEMO_PLUGIN_STEPS, DEMO_TRACE_LOGS, DEMO_USERS,
   DEMO_USER_ROLES, DEMO_SOLUTION_LAYERS, DEMO_BUSINESS_RULES, DEMO_AUDITS,
@@ -110,6 +110,34 @@ async function refreshContext() {
     await loadUsers();
     renderModule();
     return;
+  }
+
+  if (isNativeDesktop()) {
+    const connBar = document.getElementById('nativeConnBar');
+    connBar?.classList.remove('hidden');
+    if (settings.nativeOrgUrl) document.getElementById('natOrgUrl').value = settings.nativeOrgUrl;
+    if (settings.nativeAccessToken) document.getElementById('natToken').value = settings.nativeAccessToken;
+
+    if (!state.demoMode && settings.nativeOrgUrl && settings.nativeAccessToken) {
+      try {
+        const who = await dataverseFetch('WhoAmI');
+        state.formContext = {
+          ...structuredClone(DEMO_FORM_CONTEXT),
+          isDemo: false,
+          hasForm: false,
+          orgUrl: settings.nativeOrgUrl,
+          origin: settings.nativeOrgUrl,
+          userId: who.UserId,
+          userName: 'Conectado via Token (Windows Native)'
+        };
+        els.contextBadge.textContent = `Native Live: ${settings.nativeOrgUrl.replace(/^https?:\/\//, '')}`;
+        await loadUsers();
+        renderModule();
+        return;
+      } catch (err) {
+        showToast(`Conexão Native falhou: ${err.message}`);
+      }
+    }
   }
 
   try {
@@ -1004,6 +1032,29 @@ async function init() {
     await updateSettings({ demoMode: els.chkDemoMode.checked });
     await refreshContext();
   });
+
+  if (isNativeDesktop()) {
+    document.getElementById('btnNatAzCli')?.addEventListener('click', async () => {
+      const orgUrl = document.getElementById('natOrgUrl').value.trim().replace(/\/+$/, '');
+      if (!orgUrl) return showToast('Informe a URL do ambiente primeiro.');
+      showToast('Obtendo token via Azure CLI...');
+      const resJson = await window.chrome.webview.hostObjects.nativeHost.AcquireTokenViaAzCli(orgUrl);
+      const res = JSON.parse(resJson);
+      if (res.ok && res.token) {
+        document.getElementById('natToken').value = res.token;
+        showToast('Token obtido com sucesso via Azure CLI!');
+      } else {
+        showToast(`Az CLI: ${res.error || 'Falha ao obter token'}`);
+      }
+    });
+
+    document.getElementById('btnNatConnect')?.addEventListener('click', async () => {
+      const nativeOrgUrl = document.getElementById('natOrgUrl').value.trim().replace(/\/+$/, '');
+      const nativeAccessToken = document.getElementById('natToken').value.trim();
+      await updateSettings({ nativeOrgUrl, nativeAccessToken, demoMode: false });
+      await refreshContext();
+    });
+  }
 
   els.selImpersonate.addEventListener('change', async () => {
     const uid = els.selImpersonate.value || null;
